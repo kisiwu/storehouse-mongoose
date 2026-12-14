@@ -7,7 +7,7 @@ export interface ExtendedAggregate<ResultType> extends Aggregate<ResultType> {
 
 export interface Aggregation<A = unknown> extends Omit<ExtendedAggregate<A[]>, 'model'> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  model(model: Model<any>): Aggregate<A[]>;
+  model(model: Model<any, any, any, any>): Aggregate<A[]>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   model(): CustomModel<any>;
   [key: string]: unknown;

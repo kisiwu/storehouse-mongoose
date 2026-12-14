@@ -1,6 +1,6 @@
 import { WrapAggregation } from './aggregation';
 import { WithAggregationMethod } from './definitions';
-import Logger from '@novice1/logger';
+import { Logger } from '@novice1/logger';
 import {
   InvalidManagerConfigError,
   ManagerNotFoundError,
@@ -64,16 +64,19 @@ export interface MongooseManagerArg<
   };
 }
 
-export function getModel<T = NonNullable<unknown>, TModel extends Model<T> = Model<T>>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, object, any> = Model<T>>(
   registry: Registry,
   modelName: string
 ): TModel & WithAggregationMethod;
-export function getModel<T = NonNullable<unknown>, TModel extends Model<T> = Model<T>>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, object, any> = Model<T>>(
   registry: Registry,
   managerName: string,
   modelName: string
 ): TModel & WithAggregationMethod;
-export function getModel<T = NonNullable<unknown>, TModel extends Model<T> = Model<T>>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, object, any> = Model<T>>(
   registry: Registry,
   managerName: string,
   modelName?: string
@@ -164,13 +167,13 @@ export class MongooseManager implements IManager {
 
   #registerConnectionEvents(connection: Connection) {
     connection.on('connecting', () => {
-      Log.warn('Connecting [%s] ...', this.name);
+      Log.debug('Connecting [%s] ...', this.name);
     });
     connection.on('connected', () => {
       Log.info('[%s] connected!', this.name);
     });
     connection.on('disconnecting', () => {
-      Log.warn('Disconnecting [%s] ...', this.name);
+      Log.debug('Disconnecting [%s] ...', this.name);
     });
     connection.on('disconnected', () => {
       Log.warn('[%s] has been disconnected!', this.name);
@@ -185,10 +188,10 @@ export class MongooseManager implements IManager {
       Log.error('[%s] %O', this.name, err);
     });
     connection.on('fullsetup', () => {
-      Log.info('[%s] connected to the primary and one secondary server', this.name);
+      Log.debug('[%s] connected to the primary and one secondary server', this.name);
     });
     connection.on('all', () => {
-      Log.info('[%s] connected to all servers', this.name);
+      Log.debug('[%s] connected to all servers', this.name);
     });
     connection.on('reconnectFailed', () => {
       Log.error('[%s] failed to reconnect', this.name);
@@ -221,7 +224,8 @@ export class MongooseManager implements IManager {
     this.#connection = undefined;
   }
 
-  getModel<T = NonNullable<unknown>, TModel extends Model<T> = Model<T>, TQueryHelpers = unknown>(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  getModel<T = NonNullable<unknown>, TModel extends Model<T, any, object, any> = Model<T>, TQueryHelpers = unknown>(
     name: string
   ): TModel & WithAggregationMethod {
     const c = this.getConnection();

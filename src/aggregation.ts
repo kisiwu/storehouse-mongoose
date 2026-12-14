@@ -1,10 +1,6 @@
 // https://mongoosejs.com/docs/api/aggregate.html#aggregate_Aggregate
-
-import mongoose, {
-  Model,
-  HydratedDocument
-} from 'mongoose';
 import { Aggregation } from './definitions';
+import mongoose, { Model, HydratedDocument } from 'mongoose';
 
 interface OverwrittenAggregateFunction {
   (...args: unknown[]): unknown;
@@ -17,10 +13,7 @@ interface ChainObject {
 
 type CursorOptions = NonNullable<unknown>;
 
-function execWithDefaultCursor<T = unknown>(
-  aggregate: Aggregation,
-  cursorOptions: Record<string, unknown> = {}) {
-
+function execWithDefaultCursor<T = unknown>(aggregate: Aggregation, cursorOptions: Record<string, unknown> = {}) {
   const data: T[] = [];
   const PromiseClass = mongoose.Promise || Promise;
 
@@ -39,10 +32,7 @@ function execWithDefaultCursor<T = unknown>(
   });
 }
 
-function countDocuments(
-  aggregate: Aggregation,
-  chain: ChainObject[]) {
-
+function countDocuments(aggregate: Aggregation, chain: ChainObject[]) {
   const PromiseClass: PromiseConstructor = mongoose.Promise || Promise;
 
   chain.forEach((ch) => {
@@ -68,8 +58,8 @@ function countDocuments(
 
 /**
  * @internal
- * @param model 
- * @returns 
+ * @param model
+ * @returns
  */
 export function WrapAggregation<
   T = NonNullable<unknown>,
@@ -78,7 +68,7 @@ export function WrapAggregation<
   TVirtuals = unknown,
   THydratedDocumentType = HydratedDocument<T, TVirtuals & TMethods, TQueryHelpers>,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  TSchema = any
+  TSchema = any,
 >(model: Model<T, TQueryHelpers, TMethods, TVirtuals, THydratedDocumentType, TSchema>) {
   return function start<TModel = T>(): Aggregation<TModel> {
     let aggregate = <Aggregation>model.aggregate();
@@ -128,7 +118,7 @@ export function WrapAggregation<
       sortByCount: wrap('sortByCount'), // => aggregate
       then: wrap('then'), // => Promise<T[]>
       unionWith: wrap('unionWith'), // => aggregate
-      unwind: wrap('unwind') // => aggregate
+      unwind: wrap('unwind'), // => aggregate
     };
 
     function addChain<T = unknown>(method: string, args: unknown[]): T {
@@ -143,7 +133,7 @@ export function WrapAggregation<
       return function (...args: unknown[]) {
         // properties
         if (['options'].indexOf(verb) > -1) {
-          return (<OverwrittenAggregateFunction>aggregate[verb]);
+          return <OverwrittenAggregateFunction>aggregate[verb];
         }
 
         if (['Symbol.asyncIterator', 'cursor', 'explain', 'pipeline'].indexOf(verb) > -1) {
@@ -191,6 +181,6 @@ export function WrapAggregation<
       };
     }
 
-    return aggregation;
+    return aggregation as Aggregation<TModel>;
   };
 }

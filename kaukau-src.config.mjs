@@ -1,10 +1,10 @@
-import { defineConfig } from 'kaukau/config'
+import { defineConfig } from 'kaukau/config';
 
 export default defineConfig({
   enableLogs: true,
   exitOnFail: true,
-  files: 'test/lib',
-  ext: '.test.js',
+  files: 'test/src',
+  ext: '.test.ts',
   options: {
     bail: false,
     fullTrace: true,
@@ -26,6 +26,6 @@ export default defineConfig({
       username: process.env.TEST_DB_USERNAME || '',
       password: process.env.TEST_DB_PASSWORD || '',
       options: process.env.TEST_DB_OPTIONS || '',
-    }
+    },
   },
 });

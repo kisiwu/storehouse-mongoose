@@ -4,7 +4,9 @@ import stylisticJs from '@stylistic/eslint-plugin';
 import typescriptEslint from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import eslintConfigPrettier from 'eslint-config-prettier/flat';
-import importPlugin from 'eslint-plugin-import';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { importX } from 'eslint-plugin-import-x';
+import mochaPlugin from 'eslint-plugin-mocha';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import path from 'node:path';
@@ -13,121 +15,95 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const compat = new FlatCompat({
-    baseDirectory: __dirname,
-    recommendedConfig: js.configs.recommended,
-    allConfig: js.configs.all,
+  baseDirectory: __dirname,
+  recommendedConfig: js.configs.recommended,
+  allConfig: js.configs.all,
 });
 
 export default defineConfig([
-    { ignores: ['lib/', 'dist/', 'build/', 'coverage/', '.husky/', 'assets/', '.github/'] },
-    {
-        extends: compat.extends(
-            'eslint:recommended',
-            'plugin:@typescript-eslint/recommended',
-            'plugin:import/recommended',
-            'plugin:import/typescript'
-        ),
-        files: ['{src,test}/**/*.ts', '**/*.mts'],
+  { ignores: ['lib/', 'dist/', 'build/', 'coverage/', '.husky/', 'assets/', '.github/'] },
+  {
+    extends: compat.extends('eslint:recommended', 'plugin:@typescript-eslint/recommended'),
+    files: ['src/**/*.ts', 'test/**/*.ts', '*.{mjs,mts}'],
 
-        plugins: {
-            '@typescript-eslint': typescriptEslint,
-            '@stylistic': stylisticJs,
-            import: importPlugin,
-        },
-
-        languageOptions: {
-            globals: {
-                ...globals.node,
-            },
-
-            parser: tsParser,
-            ecmaVersion: 6,
-            sourceType: 'module',
-        },
-
-        rules: {
-            '@stylistic/quotes': ['error', 'single'],
-            '@stylistic/quote-props': ['error', 'as-needed'],
-            '@typescript-eslint/no-unused-vars': [
-                'warn',
-                {
-                    argsIgnorePattern: '^_',
-                    caughtErrorsIgnorePattern: '^_',
-                    varsIgnorePattern: '^_'
-                }
-            ],
-            'import/no-cycle': ['error', { maxDepth: Infinity }],
-        },
-
-        settings: {
-            'import/resolver': {
-                typescript: {
-                    project: './tsconfig.json',
-                },
-            },
-        },
+    plugins: {
+      '@typescript-eslint': typescriptEslint,
+      '@stylistic/js': stylisticJs,
+      'import-x': importX,
     },
-    {
-        extends: compat.extends('eslint:recommended', 'plugin:@typescript-eslint/recommended'),
-        files: ['**/*.mjs'],
 
-        plugins: {
-            '@typescript-eslint': typescriptEslint,
-            '@stylistic': stylisticJs,
-        },
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
 
-        languageOptions: {
-            globals: {
-                ...globals.node,
-            },
-
-            parser: tsParser,
-            ecmaVersion: 6,
-            sourceType: 'module',
-        },
-
-        rules: {
-            '@stylistic/quotes': ['error', 'single'],
-            '@stylistic/quote-props': ['error', 'as-needed'],
-            '@typescript-eslint/no-unused-vars': [
-                'warn',
-                {
-                    argsIgnorePattern: '^_',
-                    caughtErrorsIgnorePattern: '^_',
-                    varsIgnorePattern: '^_'
-                }
-            ]
-        },
+      parser: tsParser,
+      ecmaVersion: 2022,
+      sourceType: 'module',
     },
-    {
-        extends: [...compat.extends('eslint:recommended')],
-        files: ['**/*.js'],
 
-        plugins: {
-            '@stylistic': stylisticJs,
-        },
-
-        languageOptions: {
-            globals: {
-                ...globals.node,
-            },
-
-            ecmaVersion: 8,
-            sourceType: 'commonjs',
-        },
-
-        rules: {
-            '@stylistic/quotes': ['error', 'single'],
-            '@stylistic/quote-props': ['error', 'as-needed'],
-            'no-unused-vars': [
-                'warn',
-                {
-                    argsIgnorePattern: '^_',
-                    caughtErrorsIgnorePattern: '^_',
-                    varsIgnorePattern: '^_'
-                }
-            ]
-        },
+    rules: {
+      '@stylistic/js/quotes': ['warn', 'single'],
+      '@stylistic/js/quote-props': ['error', 'as-needed'],
+      'import-x/no-cycle': ['error', { maxDepth: Infinity }],
     },
-    eslintConfigPrettier,
+
+    settings: {
+      'import-x/resolver-next': [
+        createTypeScriptImportResolver({
+          project: './tsconfig.json',
+        }),
+      ],
+    },
+  },
+  {
+    extends: [...compat.extends('eslint:recommended'), mochaPlugin.configs.recommended],
+    files: ['test/**/*.mjs'],
+
+    plugins: {
+      '@typescript-eslint': typescriptEslint,
+      '@stylistic/js': stylisticJs,
+    },
+
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+
+      parser: tsParser,
+      ecmaVersion: 2022,
+      sourceType: 'module',
+    },
+
+    rules: {
+      'mocha/no-setup-in-describe': ['off'],
+      '@stylistic/js/quotes': ['warn', 'single'],
+      '@stylistic/js/quote-props': ['error', 'as-needed'],
+    },
+  },
+  {
+    extends: [...compat.extends('eslint:recommended'), mochaPlugin.configs.recommended],
+    files: ['test/**/*.js', '*.js'],
+
+    plugins: {
+      '@stylistic/js': stylisticJs,
+    },
+
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+
+      ecmaVersion: 8,
+      sourceType: 'commonjs',
+    },
+
+    rules: {
+      'mocha/no-setup-in-describe': ['off'],
+      'mocha/no-mocha-arrows': ['off'],
+      '@stylistic/js/quotes': ['warn', 'single'],
+      '@stylistic/js/quote-props': ['error', 'as-needed'],
+    },
+  },
+  eslintConfigPrettier,
 ]);

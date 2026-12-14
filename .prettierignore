@@ -1,11 +1,16 @@
 build
 lib
 dist
+# src/aggregation.ts
+
+.vscode
 .husky
 coverage
-src/aggregation.ts
 
 # to ignore package.json, pnpm-lock.yaml, ...
 /*.json
 /*.yaml
 /*.yml
+
+*.md
+tsconfig.json
