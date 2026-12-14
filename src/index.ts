@@ -65,18 +65,18 @@ export interface MongooseManagerArg<
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, object, any> = Model<T>>(
+export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, any, any> = Model<T>>(
   registry: Registry,
   modelName: string
 ): TModel & WithAggregationMethod;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, object, any> = Model<T>>(
+export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, any, any> = Model<T>>(
   registry: Registry,
   managerName: string,
   modelName: string
 ): TModel & WithAggregationMethod;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, object, any> = Model<T>>(
+export function getModel<T = NonNullable<unknown>, TModel extends Model<T, any, any, any> = Model<T>>(
   registry: Registry,
   managerName: string,
   modelName?: string
@@ -225,7 +225,7 @@ export class MongooseManager implements IManager {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  getModel<T = NonNullable<unknown>, TModel extends Model<T, any, object, any> = Model<T>, TQueryHelpers = unknown>(
+  getModel<T = NonNullable<unknown>, TModel extends Model<T, any, any, any> = Model<T>, TQueryHelpers = unknown>(
     name: string
   ): TModel & WithAggregationMethod {
     const c = this.getConnection();
