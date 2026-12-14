@@ -1,11 +1,20 @@
 {
   "name": "@storehouse/mongoose",
   "private": false,
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Mongoose manager for @storehouse/core",
   "main": "lib/index.js",
-  "directories": {
-    "test": "test"
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "require": "./lib/index.js",
+      "default": "./lib/index.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kisiwu/storehouse-mongoose.git"
   },
   "scripts": {
     "doc": "typedoc",
@@ -16,10 +25,6 @@
     "lint": "eslint .",
     "test": "cross-env TS_NODE_PROJECT=test/tsconfig.json kaukau --require ts-node/register --config kaukau-src.config.mjs",
     "test:lib": "kaukau --config kaukau-lib.config.mjs"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kisiwu/storehouse-mongoose.git"
   },
   "keywords": [
     "storehouse",

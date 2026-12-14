@@ -1,26 +1,26 @@
 import { WrapAggregation } from './aggregation';
-import { WithAggregationMethod } from './definitions';
+import type { WithAggregationMethod } from './definitions';
 import { Logger } from '@novice1/logger';
 import {
   InvalidManagerConfigError,
   ManagerNotFoundError,
   ModelNotFoundError,
-  HealthCheckResult,
-  IManager,
-  ManagerArg,
+  type HealthCheckResult,
+  type IManager,
+  type ManagerArg,
   Registry,
 } from '@storehouse/core';
-import { ObjectIdLike } from 'bson';
+import type { ObjectIdLike } from 'bson';
 import mongoose, {
-  ConnectOptions,
-  Model,
-  Connection,
-  Schema,
-  Types as MongooseTypes,
-  DefaultSchemaOptions,
+  type ConnectOptions,
+  type Model,
+  type Connection,
+  type Schema,
+  type Types as MongooseTypes,
+  type DefaultSchemaOptions,
 } from 'mongoose';
 
-export { CustomModel, Aggregation, WithAggregationMethod } from './definitions';
+export type { CustomModel, Aggregation, ExtendedAggregate, WithAggregationMethod } from './definitions';
 
 const Log = Logger.debugger('@storehouse/mongoose:manager');
 const LogGetModel = Log.extend('getModel');
@@ -232,7 +232,7 @@ export class MongooseManager implements IManager {
     const model = c.model<T, TModel & WithAggregationMethod, TQueryHelpers>(name);
     // add wrapper properties
     if (!model.aggregation) {
-      LogGetModel.debug('set "aggregation" to', model);
+      LogGetModel.debug(`Adding aggregation to model: ${name}`);
       const aggregation = WrapAggregation(model);
       model.aggregation = aggregation;
     }
